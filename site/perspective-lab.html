@@ -124,16 +124,18 @@ footer a{margin-right:18px;}
 .unlock-small{font-size:.78rem;opacity:.6;margin-top:10px;text-align:center;}
 @media(max-width:900px){.unlock{grid-template-columns:1fr;}}
 </style>
-</head>
+<link rel="stylesheet" href="/assets/academy.css"><script defer src="/assets/academy.js"></script></head>
 <body>
-<nav aria-label="Main navigation">
-  <a class="nav-logo" href="index.html">Vaughn Tucker <span>Art Academy</span></a>
-  <div class="nav-links">
-    <a href="index.html">Home</a>
-    <a href="lessons.html">Lessons</a>
-    <a href="drawing-studio.html">Drawing Studio</a>
-  </div>
-</nav>
+<div class="vt-head" role="navigation" aria-label="Academy"><div class="vt-row">
+ <a class="vt-name" href="/">Vaughn Tucker <i>Art Academy</i></a>
+ <button type="button" class="vt-menu" aria-controls="vt-links" aria-expanded="false">Menu</button>
+ <div class="vt-links" id="vt-links"><a href="/">Home</a>
+<a href="/lessons">Lessons</a>
+<a href="/art-studio" aria-current="page">Art Studio</a>
+<a href="/community">Community</a>
+<a href="/#artist">About</a>
+<a href="/#join" class="vt-join">Join Free</a>
+</div></div></div>
 
 <main class="wrap">
 
@@ -238,6 +240,7 @@ document.querySelectorAll('.toggle input').forEach(function (box) {
 });
 
 </script>
-<script src="/assets/subscribe.js" defer></script>
+<script src="/assets/subscribe.js" data-mode="manual" defer></script>
 </body>
 </html>
+

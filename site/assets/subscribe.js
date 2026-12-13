@@ -149,8 +149,8 @@
     var t = setTimeout(go, 35000);
   }
   // the home page's own Join form counts too: once someone uses it, stop reminding them
-  document.addEventListener('click', function(e){
-    var b = e.target && e.target.closest && e.target.closest('[onclick*="handleJoin"]');
+  document.addEventListener('submit', function(e){
+    var b = e.target && e.target.closest && e.target.closest('[onsubmit*="handleJoin"]');
     var input = document.getElementById('joinEmail');
     if(b && input && /@/.test(input.value)){ var s = load(); s.joined = true; save(s); }
   }, true);
@@ -162,3 +162,4 @@
   };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto();
 })();
+

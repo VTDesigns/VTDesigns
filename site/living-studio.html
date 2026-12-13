@@ -43,14 +43,18 @@ nav{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;
 @media(max-width:640px){nav{padding:16px 20px}.hero,.wrap,.cta,.footer{padding-left:22px;padding-right:22px}.hero{padding-top:54px;padding-bottom:48px}.board-grid,.form-grid,.roadmap{grid-template-columns:1fr}.card{padding:22px}.hero h1{font-size:2.9rem}}
 @media print{nav,.hero-actions,.dark,.upload input,.btn,.cta,.footer{display:none!important}body{background:#fff}.wrap{padding:20px}.card,.step{box-shadow:none}}
 </style>
-</head>
+<link rel="stylesheet" href="/assets/academy.css"><script defer src="/assets/academy.js"></script></head>
 <body>
-<nav>
-  <a class="nav-logo" href="index.html">Vaughn Tucker <span>Art Academy</span></a>
-  <div class="nav-links">
-    <a href="#planner">Studio Path</a><a href="#ask">Ask the Artist</a><a href="#critique">Critique</a><a href="#roadmap">Build</a><a class="nav-cta" href="#planner">Begin</a>
-  </div>
-</nav>
+<div class="vt-head" role="navigation" aria-label="Academy"><div class="vt-row">
+ <a class="vt-name" href="/">Vaughn Tucker <i>Art Academy</i></a>
+ <button type="button" class="vt-menu" aria-controls="vt-links" aria-expanded="false">Menu</button>
+ <div class="vt-links" id="vt-links"><a href="/">Home</a>
+<a href="/lessons">Lessons</a>
+<a href="/art-studio" aria-current="page">Art Studio</a>
+<a href="/community">Community</a>
+<a href="/#artist">About</a>
+<a href="/#join" class="vt-join">Join Free</a>
+</div></div></div><div class="vt-sub"><a href="#planner">Studio path</a><a href="#ask">Ask the artist</a><a href="#critique">Critique</a><a href="#roadmap">Build</a></div>
 <section class="hero">
   <div>
     <div class="eyebrow">AI-guided fine art apprenticeship</div>
@@ -314,6 +318,6 @@ function escapeHtml(str){return str.replace(/[&<>'"]/g,ch=>({'&':'&amp;','<':'&l
 buildPlan();
 </script>
 <script src="assets/project-context.js"></script>
-<script src="/assets/subscribe.js" defer></script>
+<script src="/assets/subscribe.js" data-mode="manual" defer></script>
 </body>
 </html>

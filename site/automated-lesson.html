@@ -7,7 +7,7 @@
 <script defer src="assets/track-events.js"></script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Automated Lesson — Vaughn Tucker Art Academy</title>
+<title>Guided Lesson — Vaughn Tucker Art Academy</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -38,31 +38,31 @@ nav{position:sticky;top:0;z-index:100;padding:16px 6%;display:flex;align-items:c
 @media(max-width:700px){.side-actions{grid-template-columns:1fr 1fr}.side-actions .btn:first-child{grid-column:1/-1}.lesson-controls .btn{flex:1 1 100%}.timer{align-items:stretch;flex-direction:column}.timer .btn{width:100%}.tool{flex:1 1 calc(50% - 8px)}.hero-panel{padding:20px}.card{padding:20px}}
 
 </style>
-</head>
+<link rel="stylesheet" href="/assets/academy.css"><script defer src="/assets/academy.js"></script></head>
 <body>
 <a class="skip-link" href="#studio">Skip to lesson</a>
-<nav aria-label="Lesson navigation">
-  <a href="index.html" class="nav-logo">Vaughn Tucker <span>Art Academy</span></a>
-  <div class="nav-links">
-    <a href="lessons.html">Lessons</a>
-    <a href="#studio" class="active">Automated Lesson</a>
-    <a href="#certificate">Certificate</a>
-    <a href="oil-studio.html">Oil Studio</a>
-  </div>
-  <a class="nav-cta" href="index.html">Academy Home</a>
-</nav>
+<div class="vt-head" role="navigation" aria-label="Academy"><div class="vt-row">
+ <a class="vt-name" href="/">Vaughn Tucker <i>Art Academy</i></a>
+ <button type="button" class="vt-menu" aria-controls="vt-links" aria-expanded="false">Menu</button>
+ <div class="vt-links" id="vt-links"><a href="/">Home</a>
+<a href="/lessons" aria-current="page">Lessons</a>
+<a href="/art-studio">Art Studio</a>
+<a href="/community">Community</a>
+<a href="/#artist">About</a>
+<a href="/#join" class="vt-join">Join Free</a>
+</div></div></div>
 <header class="hero">
   <div class="hero-grid">
     <div>
-      <div class="label">Guided Studio Lesson Engine</div>
-      <h1>Paint from the Work, <em>Step by Step</em></h1>
-      <p>This guided lesson is designed to teach how to paint the scene—not merely trace it. Students move from observation to big shapes, value, color, edges, and finally a creative variation. The student gets timed phases, spoken prompts, interactive guides, drawing practice, checklist progress, quiz review, notes, auto-save, and a printable completion certificate.</p>
+      <div class="label">Oil painting · 45 minutes</div>
+      <h1>Jamaican <em>Road Study</em></h1>
+      <p>Start with the large shapes, then study light, colour and edges in six guided steps. Save your progress as you paint.</p><p style="color:white"><a style="color:inherit" href="#studio">Start painting</a> · <a style="color:inherit" href="#certificate">Certificate</a> · <a style="color:inherit" href="/oil-studio">Oil Studio</a></p>
     </div>
     <aside class="hero-panel">
       <strong>Lesson: Jamaican Road Study</strong>
       <p>Medium: Oil painting study · Level: Beginner to intermediate · Focus: big shapes, value pattern, color families, edges, brushwork, and painting variations.</p>
       <div class="hero-stats">
-        <div class="stat"><b>6</b><span>Phases</span></div>
+        <div class="stat"><b>6</b><span>Steps</span></div>
         <div class="stat"><b>45</b><span>Minutes</span></div>
         <div class="stat"><b>Auto</b><span>Saved</span></div>
       </div>
@@ -83,7 +83,7 @@ nav{position:sticky;top:0;z-index:100;padding:16px 6%;display:flex;align-items:c
       </div>
       <ol class="step-list" id="stepList"></ol>
       <div class="side-actions">
-        <button type="button" class="btn accent" id="startAuto">Start Auto Lesson</button>
+        <button type="button" class="btn accent" id="startAuto">Start timed lesson</button>
         <a class="btn secondary" href="oil-studio.html" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;">Paint along in the Oil Studio</a>
         <button type="button" class="btn secondary" id="toggleVoice">Voice Prompts: Off</button>
         <button type="button" class="btn secondary" id="resetLesson">Reset Lesson</button>
@@ -174,7 +174,7 @@ nav{position:sticky;top:0;z-index:100;padding:16px 6%;display:flex;align-items:c
         <p class="muted">This certifies that the student completed the guided study:</p>
         <h2 id="certificateStudent" style="margin:10px 0 4px">Student Name</h2>
         <p class="muted" style="margin-bottom:10px">Guided lesson completed successfully</p>
-        <h2 style="color:var(--accent);margin:12px 0">Jamaican Road Study — Automated Painting Lesson</h2>
+        <h2 style="color:var(--accent);margin:12px 0">Jamaican Road Study — Guided Painting Lesson</h2>
         <p class="muted">Vaughn Tucker Art Academy</p>
         <div class="sig">Keep painting with purpose ✦</div>
         <button type="button" class="btn accent" onclick="window.print()" style="margin-top:18px">Print Certificate</button>
@@ -199,7 +199,7 @@ function load(){try{state={...state,...JSON.parse(localStorage.getItem(LESSON_KE
 function save(){state.notes=$('studentNotes').value;state.studentName=$('studentName').value;localStorage.setItem(LESSON_KEY,JSON.stringify(state));updateResumeNote()}
 function updateResumeNote(){if(!$('resumeNote'))return;const completed=state.done?.length||0;const label=lesson[state.step]?.title||'Observation and Mood';$('resumeNote').textContent=completed||state.notes||state.studentName?'Saved: phase '+(state.step+1)+' - '+label:'Ready when you are.'}
 function speak(text){if(!state.voice||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.92;u.pitch=1;u.volume=.9;speechSynthesis.speak(u)}
-function render(){renderStudy();const s=lesson[state.step];if(!timer)remaining=s.time;document.documentElement.style.setProperty('--dummy',state.step);$('phaseLabel').textContent='Phase '+(state.step+1)+' of '+lesson.length;$('phaseTitle').textContent=s.title;$('phaseDesc').textContent=s.desc;$('overlayPhase').textContent=s.title;$('overlayText').textContent=s.overlay;$('timerText').textContent=fmt(remaining);$('instructions').innerHTML=s.tasks.map((t,i)=>`<div class="instruction"><b>Teaching Prompt ${i+1}</b><span>${t}</span></div>`).join('');$('checklist').innerHTML=s.tasks.map((t,i)=>{const key=state.step+'-'+i;return `<label class="check"><input type="checkbox" ${state.checks[key]?'checked':''} onchange="toggleCheck('${key}',this.checked)"><span>${t}</span></label>`}).join('');$('hintGrid').innerHTML=(s.hints||[]).map(h=>`<div class="hint-card"><b>${h.t}</b><p>${h.d}</p></div>`).join('');$('certificateStudent').textContent=(state.studentName||'Student Name').trim()||'Student Name';$('artboard').classList.toggle('reference-hidden',!!state.referenceHidden);$('referenceToggle').textContent=state.referenceHidden?'Show Reference':'Hide Reference';$('referenceToggle').setAttribute('aria-pressed',String(!!state.referenceHidden));$('startAuto').textContent=state.auto?'Auto Lesson: On':'Start Auto Lesson';updateResumeNote();$('toggleVoice').textContent='Voice Prompts: '+(state.voice?'On':'Off');renderSteps();renderQuiz();updateProgress();$('prevStep').disabled=state.step===0;$('nextStep').disabled=state.step===lesson.length-1;speak(s.title+'. '+s.overlay)}
+function render(){renderStudy();const s=lesson[state.step];if(!timer)remaining=s.time;document.documentElement.style.setProperty('--dummy',state.step);$('phaseLabel').textContent='Phase '+(state.step+1)+' of '+lesson.length;$('phaseTitle').textContent=s.title;$('phaseDesc').textContent=s.desc;$('overlayPhase').textContent=s.title;$('overlayText').textContent=s.overlay;$('timerText').textContent=fmt(remaining);$('instructions').innerHTML=s.tasks.map((t,i)=>`<div class="instruction"><b>Teaching Prompt ${i+1}</b><span>${t}</span></div>`).join('');$('checklist').innerHTML=s.tasks.map((t,i)=>{const key=state.step+'-'+i;return `<label class="check"><input type="checkbox" ${state.checks[key]?'checked':''} onchange="toggleCheck('${key}',this.checked)"><span>${t}</span></label>`}).join('');$('hintGrid').innerHTML=(s.hints||[]).map(h=>`<div class="hint-card"><b>${h.t}</b><p>${h.d}</p></div>`).join('');$('certificateStudent').textContent=(state.studentName||'Student Name').trim()||'Student Name';$('artboard').classList.toggle('reference-hidden',!!state.referenceHidden);$('referenceToggle').textContent=state.referenceHidden?'Show Reference':'Hide Reference';$('referenceToggle').setAttribute('aria-pressed',String(!!state.referenceHidden));$('startAuto').textContent=state.auto?'Stop timed lesson':'Start timed lesson';updateResumeNote();$('toggleVoice').textContent='Voice Prompts: '+(state.voice?'On':'Off');renderSteps();renderQuiz();updateProgress();$('prevStep').disabled=state.step===0;$('nextStep').disabled=state.step===lesson.length-1;speak(s.title+'. '+s.overlay)}
 function renderSteps(){$('stepList').innerHTML=lesson.map((s,i)=>`<li><button type="button" onclick="goStep(${i})" aria-current="${i===state.step?'step':'false'}" class="${i===state.step?'active':''} ${state.done.includes(i)?'done':''}"><span class="num">${state.done.includes(i)?'&check;':i+1}</span><span><span class="step-name">${s.title}</span><span class="step-time">${Math.round(s.time/60)} min</span></span></button></li>`).join('')}
 function renderQuiz(){const q=lesson[state.step].quiz;$('quizQuestion').textContent=q.q;$('quizFeedback').textContent='';$('quizOptions').innerHTML=q.o.map((o,i)=>`<button class="quiz-option ${state.quiz[state.step]===i?(i===q.a?'correct':'wrong'):''}" onclick="answerQuiz(${i})">${o}</button>`).join('');if(state.quiz[state.step]!==undefined){$('quizFeedback').textContent=state.quiz[state.step]===q.a?'Correct. Good observation.':'Not quite. Read the teaching prompt again and try to see the principle.'}}
 function updateProgress(){const checksDone=Object.values(state.checks).filter(Boolean).length;const totalChecks=lesson.reduce((n,s)=>n+s.tasks.length,0);const phaseDone=state.done.length;const pct=Math.round(((checksDone/totalChecks)*55+(phaseDone/lesson.length)*45));$('progressNum').textContent=pct+'%';$('progressRing').style.setProperty('--p',pct);$('certificate').classList.toggle('show',pct>=98||state.done.length===lesson.length);updateTeacherDashboard(checksDone,pct)}
@@ -219,7 +219,7 @@ function drawStart(e){if(e.button!==undefined&&e.button!==0)return;drawing=true;
 function drawMove(e){if(!drawing)return;const c=$('drawCanvas'),ctx=c.getContext('2d'),p=canvasPos(e);ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=tool==='eraser'?22:4;ctx.strokeStyle='rgba(36,32,27,.92)';ctx.globalCompositeOperation=tool==='eraser'?'destination-out':'source-over';ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();last=p;e.preventDefault()}
 function drawEnd(e){if(!drawing)return;drawing=false;const c=$('drawCanvas');if(c.releasePointerCapture&&e&&e.pointerId!==undefined){try{c.releasePointerCapture(e.pointerId)}catch(err){}}state.drawing=c.toDataURL('image/png');save()}
 function copyStudentReport(){const name=($('studentName').value||'Student').trim();const checksDone=Object.values(state.checks).filter(Boolean).length;const report=`Vaughn Tucker Art Academy - Student Lesson Report\nStudent: ${name}\nLesson: Jamaican Road Study\nCurrent phase: ${state.step+1} of ${lesson.length}\nCompleted phases: ${state.done.length} of ${lesson.length}\nChecklist items completed: ${checksDone}\nQuiz answers completed: ${Object.keys(state.quiz||{}).length}\nNotes: ${($('studentNotes').value||'No notes yet.').trim()}`;navigator.clipboard?.writeText(report).then(()=>alert('Student report copied.')).catch(()=>{prompt('Copy this student report:',report)})}
-$('startAuto').addEventListener('click',()=>{state.auto=!state.auto;$('startAuto').textContent=state.auto?'Auto Lesson: On':'Start Auto Lesson';save();if(state.auto){speak('Auto lesson started. Follow each prompt and complete the checklist.');startTimer()}});
+$('startAuto').addEventListener('click',()=>{state.auto=!state.auto;$('startAuto').textContent=state.auto?'Stop timed lesson':'Start timed lesson';save();if(state.auto){speak('Auto lesson started. Follow each prompt and complete the checklist.');startTimer()}});
 $('toggleVoice').addEventListener('click',()=>{state.voice=!state.voice;$('toggleVoice').textContent='Voice Prompts: '+(state.voice?'On':'Off');save();speak('Voice prompts are on.')});
 $('resetLesson').addEventListener('click',()=>{if(confirm('Reset lesson progress and notes on this device?')){localStorage.removeItem(LESSON_KEY);location.reload()}});
 $('timerBtn').addEventListener('click',startTimer);$('completeStep').addEventListener('click',completeStep);$('nextStep').addEventListener('click',nextStep);$('prevStep').addEventListener('click',prevStep);$('referenceToggle').addEventListener('click',()=>{state.referenceHidden=!state.referenceHidden;save();render()});$('clearDrawing').addEventListener('click',()=>{const c=$('drawCanvas'),r=c.getBoundingClientRect();c.getContext('2d').clearRect(0,0,r.width,r.height);state.drawing=null;save()});document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.tool;$('drawCanvas').style.cursor=tool==='eraser'?'cell':'crosshair';document.querySelectorAll('[data-tool]').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true') }));$('studentNotes').addEventListener('input',save);$('studentName').addEventListener('input',()=>{save();$('certificateStudent').textContent=($('studentName').value||'Student Name').trim()||'Student Name'});$('copyReport').addEventListener('click',copyStudentReport);window.addEventListener('resize',resizeCanvas);['pointerdown'].forEach(ev=>$('drawCanvas').addEventListener(ev,drawStart,{passive:false}));['pointermove'].forEach(ev=>$('drawCanvas').addEventListener(ev,drawMove,{passive:false}));['pointerup','pointercancel','pointerleave'].forEach(ev=>$('drawCanvas').addEventListener(ev,drawEnd));
@@ -237,6 +237,7 @@ function renderStudy(){
 document.getElementById('compareOriginal').onclick=()=>{showOriginal=!showOriginal;renderStudy();};
 load();
 </script>
-<script src="/assets/subscribe.js" defer></script>
+<script src="/assets/subscribe.js" data-mode="manual" defer></script>
 </body>
 </html>
+

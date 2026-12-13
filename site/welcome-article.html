@@ -396,17 +396,20 @@ footer{
   .closing{padding:36px 28px;}
 }
 </style>
-</head>
+<link rel="stylesheet" href="/assets/academy.css"><script defer src="/assets/academy.js"></script></head>
 <body>
 <!-- End Google Tag Manager -->
 
-<nav>
-  <div class="nav-logo">Vaughn Tucker <span>Art Academy</span></div>
-  <div style="display:flex;gap:28px;align-items:center;">
-    <a href="lessons.html" class="nav-back" style="opacity:0.85;font-weight:500;">Lessons &amp; Videos</a>
-    <a href="index.html" class="nav-back">← Back to Academy</a>
-  </div>
-</nav>
+<div class="vt-head" role="navigation" aria-label="Academy"><div class="vt-row">
+ <a class="vt-name" href="/">Vaughn Tucker <i>Art Academy</i></a>
+ <button type="button" class="vt-menu" aria-controls="vt-links" aria-expanded="false">Menu</button>
+ <div class="vt-links" id="vt-links"><a href="/">Home</a>
+<a href="/lessons">Lessons</a>
+<a href="/art-studio">Art Studio</a>
+<a href="/community">Community</a>
+<a href="/#artist">About</a>
+<a href="/#join" class="vt-join">Join Free</a>
+</div></div></div>
 
 <!-- Hero -->
 <div class="article-hero">
@@ -646,6 +649,6 @@ footer{
   <div class="footer-note">© 2026 Vaughn Tucker Art Academy · A new way to learn art.</div>
 </footer>
 
-<script src="/assets/subscribe.js" defer></script>
+<script src="/assets/subscribe.js" data-mode="manual" defer></script>
 </body>
 </html>
