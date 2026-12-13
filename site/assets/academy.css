@@ -67,3 +67,9 @@ body.gallery{margin:0;background:#f8f5ee;color:#252520;font:400 17px/1.62 'DM Sa
 .vt-sub{background:#f8f5ee;display:flex;justify-content:center;gap:12px 24px;flex-wrap:wrap;padding:14px;font:500 14px 'DM Sans',Arial}
 .vt-sub a{color:#294735}
 #resumeInfo button{color:#fff;background:#294735;padding:10px;border:0;cursor:pointer}
+
+/* Published video covers include lettering right up to the edges. */
+.gallery .tile[href^="https://ci-signal.netlify.app/ac/"] img {
+  object-fit: contain;
+  background: #10253c;
+}
