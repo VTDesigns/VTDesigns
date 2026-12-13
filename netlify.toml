@@ -17,3 +17,9 @@
   from = "/vaughn-tucker-academy-app.html"
   to = "/perspective-lab"
   status = 301
+
+# Public CI Signal course catalogue. Editor and preview URLs stay on the hub.
+[[redirects]]
+  from = "/published-courses"
+  to = "https://ci-signal.netlify.app/ac"
+  status = 200
