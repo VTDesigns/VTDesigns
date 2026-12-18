@@ -71,8 +71,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .main{flex:1;min-height:0;display:flex;position:relative;}
 
 /* brushes */
-.rail{flex:0 0 96px;overflow-y:auto;scrollbar-width:none;padding:8px 6px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line);}
-.rail::-webkit-scrollbar{display:none;}
+.rail{flex:0 0 96px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:8px 4px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line);}
+.rail::-webkit-scrollbar{width:3px;}
 .br{flex:0 0 auto;border:1px solid transparent;border-radius:6px;background:none;padding:5px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);}
 .br canvas{width:76px;height:38px;border-radius:3px;display:block;}
 .br span{font-size:11.5px;line-height:1.2;text-align:center;}
@@ -112,6 +112,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .now .btn{margin-top:5px;min-height:34px;font-size:12.5px;padding:0 10px;}
 .tubes{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;}
 .tubes button{aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.22);padding:0;}
+.paint-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.paint-head h2{margin:0;}
+.paint-head select{font:inherit;font-size:13px;padding:6px 9px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:6px;}
+#chip,.tubes button{background-image:radial-gradient(ellipse 32% 14% at 33% 19%,#ffffff66,transparent 80%),radial-gradient(ellipse at 34% 26%,transparent 45%,#0002 78%,#0004);box-shadow:inset 1px 1px 1px #fff3,0 2px 3px #0003;}
+
+
+.rail::-webkit-scrollbar-thumb{background:var(--line);}
+@media(min-width:821px) and (max-height:900px){.br canvas{width:62px;height:31px;}.br{padding:3px 2px;}.rail{gap:2px;}}
 .tubes button.on{outline:2px solid var(--accent);outline-offset:2px;}
 #pal{width:100%;display:block;border-radius:6px;touch-action:none;cursor:crosshair;}
 .note{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted);}
@@ -140,7 +148,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .dlg li{margin:0 0 7px;line-height:1.45;font-size:13.5px;color:var(--muted);}
 .dlg ul{margin:0;padding-left:18px;}
 .dlg li b{color:var(--fg);font-weight:500;}
-
+@media(min-width:821px) and (max-width:1630px){
+  .acts{gap:4px;}
+  .top{gap:10px;padding-inline:10px;}
+  .top .btn{font-size:13px;padding-inline:8px;}
+}
+@media(min-width:821px){
+  #bSave{position:sticky;right:0;box-shadow:-7px 0 0 var(--panel);}
+}
+@media(max-width:560px){
+  .brand .sw{display:none;}
+  .top{padding-inline:6px;}
+  .top .btn{padding-inline:8px;}
+}
 @media (max-width:820px){
   .brand h1,.home span{display:none;}
   .top{gap:10px;}
@@ -201,8 +221,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         </div>
       </section>
       <section>
-        <h2>Paint box</h2>
+        <div class="paint-head"><h2>Paint box</h2>
+          <select id="box" aria-label="Paint box"><option value="studio">Studio</option><option value="portrait">Portrait</option></select>
+        </div>
         <div class="tubes" id="tubes"></div>
+        <label class="sl" for="sSize">Brush size<output id="oSize"></output><input type="range" id="sSize" min="1" max="70" step="1"></label>
+        <label class="sl" for="sSheen" title="Adjust reflections across the whole painting">Oil sheen<output id="oSheen"></output><input type="range" id="sSheen" min="0" max="100" value="80"></label>
       </section>
       <section>
         <h2>Mixing palette</h2>
@@ -212,7 +236,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       </section>
       <section>
         <h2 id="brushTitle">Brush</h2>
-        <label class="sl" for="sSize">Size<output id="oSize"></output><input type="range" id="sSize" min="1" max="70" step="1"></label>
+
         <label class="sl" for="sLoad">Paint on the brush<output id="oLoad"></output><input type="range" id="sLoad" min="5" max="100" step="1"></label>
         <label class="sl" for="sThick">Thickness<output id="oThick"></output><input type="range" id="sThick" min="0" max="100" step="1"></label>
         <label class="sl" for="sMix">Mixing with wet paint<output id="oMix"></output><input type="range" id="sMix" min="0" max="100" step="1"></label>
@@ -246,6 +270,12 @@ const TUBES=[['Titanium white','#f7f5ee'],['Naples yellow','#f2d58b'],['Cadmium 
  ['Raw sienna','#b5712a'],['Cadmium orange','#ea6f17'],['Cadmium red','#d22a1e'],['Alizarin crimson','#8c1730'],['Burnt sienna','#7f3a1e'],
  ['Burnt umber','#4a2f22'],['Raw umber','#5b4a36'],['Ultramarine','#26348f'],['Cobalt blue','#2456a8'],['Cerulean blue','#2f8fc2'],
  ['Viridian','#1f7a5c'],['Sap green','#4d6b22'],['Dioxazine purple','#45245f'],['Payne’s grey','#39434d'],['Ivory black','#1c1b1a']];
+const PORTRAIT=[
+ ['Linen white','#fff5de'],['Butter light','#ffd486'],['Apricot','#eea979'],['Rose clay','#ca7970'],['Venetian red','#a9382a'],
+ ['Gold ochre','#ce8734'],['Terra rosa','#b55f43'],['Burnt sienna','#7f3a1e'],['Mahogany','#60291f'],['Deep umber','#321c19'],
+ ['Dusky rose','#956274'],['Muted violet','#684862'],['Aubergine','#3c2139'],['Indigo shade','#20223e'],['Warm black','#191417'],
+ ['Lake crimson','#a71640'],['Ultramarine','#26348f'],['Peacock blue','#116575'],['Emerald','#087453'],['Olive green','#677039']
+];
 const GROUNDS=[['White gesso','#f4f1ea'],['Ochre tone','#c9a66b'],['Burnt sienna tone','#a9694a'],['Cool grey tone','#a3a5a4']];
 const SIZES={Landscape:[1400,1050],Portrait:[1050,1400],Square:[1200,1200]};
 
@@ -256,6 +286,18 @@ const WV=new Float32Array(64*64);
 
 /* ───────── A painted surface: colour, paint thickness and wetness for every pixel ───────── */
 const TILE=128;
+// A light from the upper left. Wet oil reflects a tighter, brighter band
+// along the raised side of each ridge. Both export and screen use this light.
+const light={shade:1,shine:0};
+function oilLight(dx,dy,h,wet,sheen){
+  const slope=dx*.57+dy*.82;
+  light.shade=1+clamp(slope*.82,-.32,.32);
+  light.shine=0;
+  if(slope<=0||h<=0||!sheen)return;
+  const across=dx*.82-dy*.57,delta=slope-.25;
+  const focus=1/(1+38*delta*delta+4*across*across);
+  light.shine=sheen*(18+78*wet/255)*Math.min(1,h*2.2)*Math.min(1,slope*6)*focus*focus;
+}
 class Surface{
   constructor(canvas,w,h,ground,weave){
     this.cv=canvas;this.W=canvas.width=w;this.H=canvas.height=h;this.ctx=canvas.getContext('2d');
@@ -271,13 +313,18 @@ class Surface{
   flush(){if(this.d){const d=this.d;this.d=null;this.render(d[0],d[1],d[2],d[3]);}}
   render(x0,y0,x1,y1){
     const W=this.W,H=this.H;x0=clamp(x0-2|0,0,W-1);y0=clamp(y0-2|0,0,H-1);x1=clamp(Math.ceil(x1)+2,x0+1,W);y1=clamp(Math.ceil(y1)+2,y0+1,H);
-    const A=this.A,hg=this.hg,px=this.img.data,K=this.depth*1.25,wk=this.weave*this.depth;
+    const A=this.A,hg=this.hg,px=this.img.data,K=this.depth,wk=this.weave*this.depth;
     const eh=(x,y)=>{const p=y*W+x,h=hg[p];let v=h;if(wk){const t=1-h*1.3;if(t>0)v+=WV[((y&63)<<6)|(x&63)]*wk*t;}return v;};
     for(let y=y0;y<y1;y++){
       const ya=y>0?y-1:0,yb=y<H-1?y+1:y;
       for(let x=x0;x<x1;x++){
         const p=y*W+x,p3=p*3,o=p*4;let f=1,sp=0;
-        if(K){let l=(eh(x<W-1?x+1:x,yb)-eh(x>0?x-1:0,ya))*K;if(l>.5)l=.5;else if(l<-.42)l=-.42;f=1+l;if(l>.2)sp=(l-.2)*90;}
+        if(K){
+          const dx=eh(x<W-1?x+1:x,y)-eh(x>0?x-1:0,y);
+          const dy=eh(x,yb)-eh(x,ya);
+          oilLight(dx,dy,hg[p],this.wet[p],st.sheen);
+          f=light.shade;sp=light.shine;
+        }
         px[o]=LUT[(A[p3]*LK)|0]*f+sp;px[o+1]=LUT[(A[p3+1]*LK)|0]*f+sp;px[o+2]=LUT[(A[p3+2]*LK)|0]*f+sp;px[o+3]=255;
       }
     }
@@ -293,35 +340,51 @@ class Surface{
 
 /* ───────── Brushes ───────── */
 const BRUSHES=[
- {id:'flat',name:'Flat bristle',shape:'flat',asp:.42,r:24,flow:.5,pick:.45,thick:.7,reload:.07,noise:.8,soft:.14,tip:'Broad strokes that show the bristles. Lean on wet paint to blend.'},
- {id:'round',name:'Round bristle',shape:'round',r:12,flow:.5,pick:.4,thick:.6,reload:.07,noise:.65,soft:.2,tip:'A round hog brush for drawing with paint and smaller shapes.'},
+ {id:'flat',name:'Flat bristle',shape:'flat',asp:.42,r:24,ridges:.26,flow:.5,pick:.45,thick:.7,reload:.07,noise:.38,soft:.14,tip:'Broad strokes that show the bristles. Lean on wet paint to blend.'},
+ {id:'filbert',name:'Filbert',shape:'round',asp:.74,r:23,flow:.34,pick:.24,thick:.52,reload:.14,noise:.07,ridges:.16,soft:.42,tip:'Use the rounded edge to turn a cheek or shape a petal. A lighter touch softens the edge.'},
+ {id:'sable',name:'Soft sable',shape:'round',r:28,flow:.095,pick:.16,thick:.22,reload:.16,noise:.025,ridges:.035,soft:1,tip:'Feather a little colour into soft shadows. Pass over it again to build up the colour.'},
+ {id:'impasto',name:'Impasto',shape:'round',asp:.67,r:18,flow:.68,pick:.1,thick:1,reload:.24,noise:.12,ridges:.39,soft:.22,tip:'Lay a raised ribbon of paint. Try a short, light stroke on the bridge of the nose or a fold of fabric.'},
+ {id:'round',name:'Round bristle',shape:'round',r:12,flow:.5,pick:.4,thick:.6,reload:.07,noise:.34,ridges:.17,soft:.2,tip:'A round hog brush for drawing with paint and smaller shapes.'},
  {id:'liner',name:'Liner',shape:'round',r:3,flow:.8,pick:.12,thick:.25,reload:.3,noise:.1,soft:.35,tip:'Thin, fluid lines for branches, rigging and signatures.'},
  {id:'dry',name:'Dry brush',shape:'flat',asp:.5,r:28,flow:.42,pick:.06,thick:.4,reload:.04,noise:.95,soft:.1,gate:true,tip:'Almost no paint. It catches on the weave and leaves broken colour.'},
- {id:'knife',name:'Palette knife',shape:'knife',asp:.3,r:30,flow:.9,pick:.8,thick:1,reload:.015,noise:.14,soft:.03,tip:'Lays paint on thick and drags colours through each other.'},
+ {id:'knife',name:'Palette knife',shape:'knife',asp:.3,r:30,flow:.9,pick:.8,thick:1,reload:.015,noise:.14,ridges:.07,soft:.03,tip:'Lays paint on thick and drags colours through each other.'},
  {id:'blend',name:'Soft blender',shape:'round',r:30,flow:.42,pick:.55,thick:.15,reload:0,noise:.3,soft:.6,blend:true,tip:'A clean, soft brush. It adds no paint and softens edges in wet paint.'},
  {id:'glaze',name:'Glaze',shape:'round',r:40,glaze:.3,soft:.7,noise:.1,tip:'A thin transparent film of colour. Best over dried paint.'},
  {id:'rag',name:'Rag',shape:'round',r:30,wipe:true,flow:.5,pick:0,thick:0,noise:.35,soft:.5,tip:'Wipes paint off, back toward the bare canvas.'},
 ];
-const st={brush:'flat',load:.6,thin:0,clean:true,paint:null,paintName:'',mode:'paint',values:false,squint:false,penOnly:false};
+const st={brush:'filbert',sheen:.8,load:.6,thin:0,clean:true,paint:null,paintName:'',mode:'paint',values:false,squint:false,penOnly:false};
 const B=()=>BRUSHES.find(b=>b.id===st.brush);
-BRUSHES.forEach(b=>{b.d={r:b.r,pick:b.pick,thick:b.thick};b.ang=0;});
+BRUSHES.forEach(b=>{b.d={r:b.r,pick:b.pick||0,thick:b.thick||0};b.ang=0;});
 
 function hash(a,b){let h=Math.imul(a,374761393)+Math.imul(b,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296;}
 function makeTip(b,r){
   r=Math.max(1,Math.round(r));const D=2*r+1,n=D*D,dn=new Float32Array(n),nz=new Float32Array(n),bh=new Float32Array(n);
   const asp=b.asp||1,cs=Math.max(1.6,r*.11),ca=Math.cos(b.ang||0),sa=Math.sin(b.ang||0);
+  // A fixed bundle of uneven hairs, sampled across the stroke at quarter pixels.
+  const hairs=new Float32Array(8*r+3);
+  const grain=(x,seed)=>{
+    const i=Math.floor(x),u=x-i,v=u*u*(3-2*u);
+    return hash(i,seed)*(1-v)+hash(i+1,seed)*v;
+  };
+  if(b.ridges)for(let k=0;k<hairs.length;k++){
+    const t=k*.25;
+    const tuft=grain(t*.142,r+81);
+    hairs[k]=.49*Math.sin(2*t+tuft*3)*(.57+.43*grain(t*.23,r))+
+      .78*(grain(t*.52,r+11)-.5)+.48*(tuft-.5);
+  }
   for(let j=0;j<D;j++)for(let i=0;i<D;i++){
     const dx=i-r,dy=j-r,u=dx*ca+dy*sa,v=(-dx*sa+dy*ca)/asp,k=j*D+i;
     dn[k]=b.shape==='knife'?Math.pow(Math.pow(Math.abs(u/r),5)+Math.pow(Math.abs(v/r),5),.2):Math.hypot(u,v)/r;
     const cx=Math.floor(dx/cs),cy=Math.floor(dy/cs),h1=hash(cx,cy),h2=hash(cx+71,cy-13);
     nz[k]=1-(b.noise||0)*(1-h1);bh[k]=b.shape==='knife'?.72+.28*h2:.3+.7*h2;
   }
-  return {r,D,dn,nz,bh,buf:new Float32Array(n*3),soft:Math.max(b.soft||.1,2.4/(r*asp)),dirty:false,key:b.id+'|'+r};
+  return {r,D,dn,nz,bh,hairs,loaded:b.blend?new Uint8Array(n):null,buf:new Float32Array(n*3),soft:Math.max(b.soft||.1,2.4/(r*asp)),dirty:false,key:b.id+'|'+r};
 }
 
 /* One touch of the brush on the surface. This is where paint is laid down, picked up and mixed. */
 function dab(S,cx,cy,pr){
   const sf=S.sf,tip=S.tip,b=S.b,W=sf.W,H=sf.H,A=sf.A,hg=sf.hg,wet=sf.wet,r=tip.r,D=tip.D,dn=tip.dn,nz=tip.nz,bh=tip.bh,buf=tip.buf;
+  const fx=cx-Math.round(cx),fy=cy-Math.round(cy);
   cx=Math.round(cx);cy=Math.round(cy);
   const x0=cx-r,y0=cy-r;if(x0>=W||y0>=H||x0+D<=0||y0+D<=0)return;
   if(S.undo)S.undo(x0,y0,x0+D,y0+D);
@@ -330,17 +393,36 @@ function dab(S,cx,cy,pr){
   const dep=(b.flow||0)*(S.pen?.6+.4*pr:.9)*(.14+.86*load)*(1-.7*thin);
   const pk=S.pick,rl=(b.reload||0)*load,th=S.thick*(1-thin)*(.5+.5*load),gT=.58+(1-load)*.2;
   const gA=sf.gA,g0=pa[0]*b.glaze||0,g1=pa[1]*b.glaze||0,g2=pa[2]*b.glaze||0,acc=S.acc,gmax=(S.pen?.6+.5*pr:1)*(1-.6*thin);
-  if(b.blend&&S.first){ // a clean blender starts with whatever paint it lands on
-    for(let j=0;j<D;j++){const y=clamp(y0+j,0,H-1);for(let i=0;i<D;i++){const x=clamp(x0+i,0,W-1),p3=(y*W+x)*3,k3=(j*D+i)*3;buf[k3]=A[p3];buf[k3+1]=A[p3+1];buf[k3+2]=A[p3+2];}}
-  }
+  if(b.blend&&S.first)tip.loaded.fill(0);
+  // A dry patch never contributes colour to a clean blender.
+  // Each bristle loads on first contact with wet paint.
   S.first=false;
+  // Small changes in the bundle as the hairs flex on a long pull.
+  const flex=b.ridges ? .42*Math.sin(S.dist*.046)+.21*Math.sin(S.dist*.119):0;
   for(let j=0;j<D;j++){
     const y=y0+j;if(y<0||y>=H)continue;
     for(let i=0;i<D;i++){
       const x=x0+i;if(x<0||x>=W)continue;
       const k=j*D+i;let e=(prR-dn[k])*inv;if(e<=0)continue;if(e>1)e=1;
-      const m=e*nz[k],p=y*W+x,p3=p*3;
-      if(b.wipe){const a=m*dep;A[p3]+=(gA[0]-A[p3])*a;A[p3+1]+=(gA[1]-A[p3+1])*a;A[p3+2]+=(gA[2]-A[p3+2])*a;hg[p]*=1-a;continue;}
+      const p=y*W+x,p3=p*3;
+      if(b.blend){
+        if(!wet[p])continue;
+        if(!tip.loaded[k]){
+          tip.loaded[k]=1;
+          buf[k*3]=A[p3];buf[k*3+1]=A[p3+1];buf[k*3+2]=A[p3+2];
+        }
+      }
+      let m=e*nz[k],relief=bh[k];
+      if(b.ridges){
+        const offset=(j-r-fy)*S.ux-(i-r-fx)*S.uy;
+        const t=clamp((offset+r+flex)*4,0,8*r),k0=t|0;
+        const ridge=tip.hairs[k0]+(tip.hairs[k0+1]-tip.hairs[k0])*(t-k0);
+        const feather=e*e*(3-2*e);
+        m=feather*(1-b.noise*(.5-.5*ridge));
+        const crown=1-.28*Math.min(1,dn[k]*dn[k]);
+        relief=(crown+b.ridges*ridge)*(.42+.58*feather)*(S.pen ? .46+.6*pr : 1);
+      }
+      if(b.wipe){const a=m*dep;A[p3]+=(gA[0]-A[p3])*a;A[p3+1]+=(gA[1]-A[p3+1])*a;A[p3+2]+=(gA[2]-A[p3+2])*a;hg[p]*=1-a;if(hg[p]<.001)wet[p]=0;continue;}
       if(b.glaze){let add=m*gmax-acc[p];if(add<=0)continue;acc[p]+=add;
         let v=A[p3]+g0*add;A[p3]=v>AMAX?AMAX:v;v=A[p3+1]+g1*add;A[p3+1]=v>AMAX?AMAX:v;v=A[p3+2]+g2*add;A[p3+2]=v>AMAX?AMAX:v;continue;}
       if(b.gate&&nz[k]*.55+WV[((y&63)<<6)|(x&63)]*.45<gT)continue;
@@ -349,20 +431,31 @@ function dab(S,cx,cy,pr){
       const w=wet[p];if(w&&pk){const q=m*pk*w*.0039215;b0+=(c0-b0)*q;b1+=(c1-b1)*q;b2+=(c2-b2)*q;}
       if(rl){b0+=(pa[0]-b0)*rl;b1+=(pa[1]-b1)*rl;b2+=(pa[2]-b2)*rl;}
       buf[k3]=b0;buf[k3+1]=b1;buf[k3+2]=b2;
-      hg[p]+=(bh[k]*th-hg[p])*a;
+      const target=b.blend?hg[p]*.92:Math.min(1.25,relief*th);
+      hg[p]+=(target-hg[p])*a;
       if(a>.03)wet[p]=255;
     }
   }
   sf.mark(x0,y0,x0+D,y0+D);
 }
 function beginStroke(sf,b,tip,x,y,pr,pen,opts){
-  const S={sf,b,tip,pen,pa:st.paint.A,x,y,p:pr,rem:0,dist:0,first:true,step:Math.max(1,tip.r*(b.asp||1)*.07),
+  const S={sf,b,tip,pen,pa:st.paint.A,x,y,p:pr,rem:0,dist:0,first:true,ux:1,uy:0,heading:false,step:Math.max(1,tip.r*(b.asp||1)*(b.ridges ? .052 : .07)),
     loadLen:(b.blend||b.wipe||b.glaze||st.load>=.99)?0:st.load*st.load*70*tip.r+120,thin:st.thin,pick:b.d.pick,thick:b.d.thick,...opts};
   if(!b.blend&&(st.clean||!tip.dirty||opts.fresh)){const pa=S.pa,buf=tip.buf;for(let i=0;i<buf.length;i+=3){buf[i]=pa[0];buf[i+1]=pa[1];buf[i+2]=pa[2];}}
   tip.dirty=true;dab(S,x,y,pr);return S;
 }
 function strokeTo(S,x,y,pr){
   const dx=x-S.x,dy=y-S.y,d=Math.hypot(dx,dy);if(!d)return;let t=S.step-S.rem;
+  // Smooth the direction without rotating the bristles 180° when retracing a stroke.
+  if(S.b.ridges){
+    let u=dx/d,v=dy/d;
+    if(S.heading){
+      if(u*S.ux+v*S.uy<0){u=-u;v=-v;}
+      const q=1-Math.exp(-d/Math.max(2,S.tip.r*.35));
+      u=S.ux+(u-S.ux)*q;v=S.uy+(v-S.uy)*q;
+    }
+    const len=Math.hypot(u,v);S.ux=u/len;S.uy=v/len;S.heading=true;
+  }
   for(;t<=d;t+=S.step){const f=t/d;S.dist+=S.step;dab(S,S.x+dx*f,S.y+dy*f,S.p+(pr-S.p)*f);}
   S.rem=d-(t-S.step);S.x=x;S.y=y;S.p=pr;
 }
@@ -390,7 +483,7 @@ function undoHook(x0,y0,x1,y1){
 const eBytes=e=>e.wetAll?e.wetAll.length:e.tiles.length*TILE*TILE*17;
 function pushHist(e){hist.push(e);redoS=[];let tot=hist.reduce((a,x)=>a+eBytes(x),0);while(hist.length>40||tot>170e6)tot-=eBytes(hist.shift());syncUndo();dirtySave();}
 function swap(e){
-  if(e.wetAll){const c=P.wet.slice();P.wet.set(e.wetAll);e.wetAll=c;return;}
+  if(e.wetAll){const c=P.wet.slice();P.wet.set(e.wetAll);e.wetAll=c;P.renderAll();return;}
   e.tiles=e.tiles.map(t=>{const now=tileGrab(t.tx,t.ty);tilePut(t);return now;});P.flush();
 }
 function undo(){const e=hist.pop();if(!e)return;swap(e);redoS.push(e);syncUndo();dirtySave();}
@@ -398,7 +491,8 @@ function redo(){const e=redoS.pop();if(!e)return;swap(e);hist.push(e);syncUndo()
 function syncUndo(){$('bUndo').disabled=!hist.length;$('bRedo').disabled=!redoS.length;}
 
 function newPainting(w,h,ground,keep){
-  P=new Surface($('cv'),w,h,ground,.13);acc=new Float32Array(w*h);hist=[];redoS=[];
+  P=new Surface($('cv'),w,h,ground,.075);acc=new Float32Array(w*h);hist=[];redoS=[];
+  syncSheen();$('bDepth').classList.add('on');
   paper.style.width=w+'px';paper.style.height=h+'px';
   if(!keep){replay.reset();P.renderAll();dirtySave();}
   syncUndo();fit();
@@ -410,7 +504,7 @@ async function saveLocal(){
   try{
     const n=P.W*P.H,A=new Uint16Array(n*3),hg=new Uint8Array(n);
     for(let i=0;i<n*3;i++)A[i]=P.A[i]*14000;for(let i=0;i<n;i++)hg[i]=clamp(P.hg[i]*200,0,255);
-    const d=await idb(),tx=d.transaction('doc','readwrite');tx.objectStore('doc').put({w:P.W,h:P.H,ground:P.ground,A,hg,wet:P.wet.slice()},'current');
+    const d=await idb(),tx=d.transaction('doc','readwrite');tx.objectStore('doc').put({w:P.W,h:P.H,ground:P.ground,A,hg,sheen:st.sheen,wet:P.wet.slice()},'current');
     if(replay.takeDirty())tx.objectStore('doc').put(replay.state(),'replay');
   }catch(_){}
 }
@@ -418,9 +512,10 @@ async function restoreLocal(){
   try{
     const d=await idb(),doc=await new Promise((res,rej)=>{const r=d.transaction('doc').objectStore('doc').get('current');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
     if(!doc||!doc.A||doc.A.length!==doc.w*doc.h*3)return false;
+    if(Number.isFinite(doc.sheen))st.sheen=clamp(doc.sheen,0,1);
     newPainting(doc.w,doc.h,doc.ground,true);
     for(let i=0;i<doc.A.length;i++)P.A[i]=doc.A[i]/14000;for(let i=0;i<doc.hg.length;i++)P.hg[i]=doc.hg[i]/200;P.wet.set(doc.wet);
-    P.renderAll();
+    P.renderAll();PAL.renderAll();
     try{const rp=await new Promise(res=>{const r=d.transaction('doc').objectStore('doc').get('replay');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);});replay.reset();replay.load(rp);replay.takeDirty();}catch(_){}
     return true;
   }catch(_){return false;}
@@ -522,13 +617,17 @@ function blob(sf,cx,cy,r,rgb){
   const a=rgbA(rgb);
   for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){
     if(x<0||y<0||x>=sf.W||y>=sf.H)continue;const d=Math.hypot(x-cx,y-cy)/r+(hash(x>>2,y>>2)-.5)*.16;if(d>1)continue;
-    const p=y*sf.W+x;sf.A[p*3]=a[0];sf.A[p*3+1]=a[1];sf.A[p*3+2]=a[2];sf.hg[p]=.55+.45*Math.cos(d*1.5)*hash(x>>1,y>>1);sf.wet[p]=255;
+    const p=y*sf.W+x;sf.A[p*3]=a[0];sf.A[p*3+1]=a[1];sf.A[p*3+2]=a[2];
+    const u=x-cx,v=y-cy;
+    sf.hg[p]=Math.max(0,1-d*d)*(.87+.11*Math.cos((u+v)*.57+3*d)+.054*Math.sin(v*.84-u*.2));sf.wet[p]=255;
   }
 }
+let mixedPalette=false;
 function setPalette(){
+  mixedPalette=false;
   PAL.setGround('#b9b2a6',true);
-  const row=[0,2,4,7,8,9,10,12,14,15,19];
-  row.forEach((ti,i)=>{const top=i<7;blob(PAL,top?40+i*73:40+(i-7)*73,top?38:292,24,hex2rgb(TUBES[ti][1]));});
+  const row=$('box').value==='portrait'?[0,1,2,5,6,7,8,9,11,13,15]:[0,2,4,7,8,9,10,12,14,15,19];
+  row.forEach((ti,i)=>{const top=i<7;blob(PAL,top?40+i*73:40+(i-7)*73,top?38:292,24,hex2rgb(($('box').value==='portrait'?PORTRAIT:TUBES)[ti][1]));});
   PAL.renderAll();
 }
 (()=>{
@@ -537,7 +636,7 @@ function setPalette(){
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const [x,y]=at(e);g={x,y,S:null,cx:e.clientX,cy:e.clientY};});
   cv.addEventListener('pointermove',e=>{
     if(!g)return;const [x,y]=at(e);
-    if(!g.S){if(Math.hypot(e.clientX-g.cx,e.clientY-g.cy)<5)return;g.S=beginStroke(PAL,palBrush,palTip,g.x,g.y,.5,false,{fresh:true});g.S.loadLen=420;}
+    if(!g.S){if(Math.hypot(e.clientX-g.cx,e.clientY-g.cy)<5)return;mixedPalette=true;g.S=beginStroke(PAL,palBrush,palTip,g.x,g.y,.5,false,{fresh:true});g.S.loadLen=420;}
     strokeTo(g.S,x,y,.5);schedule();
   });
   const end=e=>{if(!g)return;if(!g.S&&e.type==='pointerup')setPaint(PAL.pick(g.x,g.y),'Your mix');g=null;};
@@ -546,19 +645,42 @@ function setPalette(){
 
 /* ───────── Panels ───────── */
 function setPaint(rgb,name){
-  st.paint={rgb,A:rgbA(rgb)};st.paintName=name;$('chip').style.background=$('fDot').style.background=rgb2hex(rgb);$('chipName').textContent=name;
+  st.paint={rgb,A:rgbA(rgb)};st.paintName=name;$('chip').style.backgroundColor=$('fDot').style.background=rgb2hex(rgb);$('chipName').textContent=name;
   document.querySelectorAll('.tubes button').forEach(b=>b.classList.toggle('on',b.title===name));
 }
 function setMode(m){st.mode=m;$('bPick').classList.toggle('on',m==='pick');stage.style.cursor=m==='pick'?'cell':'crosshair';hint();}
 function hint(){$('hint').textContent=st.mode==='pick'?'Tap the painting to pick up that colour.':B().name+'. '+B().tip;}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),3000);}
 function buildTubes(){
-  TUBES.forEach(([n,c])=>{const b=document.createElement('button');b.style.background=c;b.title=n;b.setAttribute('aria-label',n);b.onclick=()=>{setPaint(hex2rgb(c),n);if(st.mode==='pick')setMode('paint');};$('tubes').append(b);});
+  $('tubes').replaceChildren();
+  const colours=$('box').value==='portrait'?PORTRAIT:TUBES;
+  colours.forEach(([n,c])=>{
+    const b=document.createElement('button');b.style.backgroundColor=c;b.title=n;
+    b.setAttribute('aria-label',n);b.classList.toggle('on',st.paintName===n);
+    b.onclick=()=>{setPaint(hex2rgb(c),n);if(st.mode==='pick')setMode('paint');};
+    $('tubes').append(b);
+  });
 }
+$('box').onchange=()=>{
+  buildTubes();
+  if(!mixedPalette)setPalette();
+  else toast('Your mixes are still here. Scrape the palette clean to load the new colours.');
+};
+function syncSheen(){
+  $('sSheen').value=Math.round(st.sheen*100);
+  $('sSheen').disabled=!P.depth;
+  $('oSheen').textContent=P.depth?pct(st.sheen):'Depth off';
+}
+let lightFrame=0;
+$('sSheen').oninput=e=>{
+  st.sheen=+e.target.value/100;syncSheen();
+  if(!lightFrame)lightFrame=requestAnimationFrame(()=>{lightFrame=0;P.renderAll();PAL.renderAll();});
+};
+$('sSheen').onchange=dirtySave;
 function buildRail(){
   BRUSHES.forEach(b=>{
     const btn=document.createElement('button');btn.className='br';btn.dataset.id=b.id;
-    const c=document.createElement('canvas'),m=new Surface(c,152,76,'#efeadf',.2);
+    const c=document.createElement('canvas'),m=new Surface(c,152,76,'#efeadf',.075);
     const demo=(br,rgb,r,pts,o)=>{const keep=st.paint;st.paint={rgb,A:rgbA(rgb)};const t=makeTip(br,r),s=beginStroke(m,br,t,pts[0][0],pts[0][1],.5,false,{fresh:true,acc:new Float32Array(152*76),...o});
       for(let i=1;i<pts.length;i++)strokeTo(s,pts[i][0],pts[i][1],.5);st.paint=keep;};
     const wave=[];for(let i=0;i<=40;i++)wave.push([14+i*3.1,38+Math.sin(i/40*6.283)*14]);
@@ -568,7 +690,10 @@ function buildRail(){
       if(b.glaze){m.wet.fill(0);demo(b,[140,23,48],18,wave);}
       else if(b.id==='knife')demo(b,[247,245,238],15,[[20,14],[70,60],[132,24]]);
       else demo(b,[0,0,0],13,[[24,10],[40,66],[64,10],[84,66],[108,10],[128,66]]);
-    }else{st.load=b.gate?.3:1;demo(b,[127,58,30],Math.min(b.r,b.id==='liner'?2:11),wave);}
+    }else{
+      const ink={filbert:[164,67,39],sable:[102,54,90],impasto:[17,104,101],flat:[172,86,26],round:[55,68,140],liner:[64,37,23]};
+      st.load=b.gate?.3:1;demo(b,ink[b.id]||[127,58,30],Math.min(b.r,b.id==='liner'?2:13),wave);
+    }
     st.load=save[0];st.clean=save[1];m.renderAll();
     const s=document.createElement('span');s.textContent=b.name;btn.append(c,s);
     btn.onclick=()=>{st.brush=b.id;if(st.mode==='pick')setMode('paint');syncSliders();};$('rail').append(btn);
@@ -577,7 +702,7 @@ function buildRail(){
 const pct=v=>Math.round(v*100)+'%';
 function syncSliders(){
   const b=B();$('brushTitle').textContent=b.name;
-  document.querySelectorAll('.br').forEach(x=>x.classList.toggle('on',x.dataset.id===b.id));
+  document.querySelectorAll('.br').forEach(x=>{const on=x.dataset.id===b.id;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on));});
   $('sSize').value=b.d.r;$('oSize').textContent=Math.round(b.d.r)*2+1+' px';
   $('sLoad').value=st.load*100;$('oLoad').textContent=st.load>=.99?'Never runs out':pct(st.load);
   $('sThick').value=b.d.thick*100;$('oThick').textContent=pct(b.d.thick);
@@ -597,8 +722,8 @@ $('bPick').onclick=()=>setMode(st.mode==='pick'?'paint':'pick');
 $('bPalClean').onclick=setPalette;
 $('bReplay').onclick=()=>replay.open();
 $('bUndo').onclick=undo;$('bRedo').onclick=redo;$('bFit').onclick=fit;
-$('bDry').onclick=()=>{pushHist({wetAll:P.wet.slice()});P.wet.fill(0);toast('The paint is dry. New strokes will sit on top without mixing in.');};
-$('bDepth').onclick=e=>{P.depth=P.depth?0:1;e.currentTarget.classList.toggle('on',!!P.depth);P.renderAll();};
+$('bDry').onclick=()=>{pushHist({wetAll:P.wet.slice()});P.wet.fill(0);P.renderAll();dirtySave();toast('The paint is dry. New strokes will sit on top without mixing in.');};
+$('bDepth').onclick=e=>{P.depth=P.depth?0:1;e.currentTarget.classList.toggle('on',!!P.depth);syncSheen();P.renderAll();};
 $('bValues').onclick=e=>{st.values=!st.values;e.currentTarget.classList.toggle('on',st.values);applyView();};
 $('bSquint').onclick=e=>{st.squint=!st.squint;e.currentTarget.classList.toggle('on',st.squint);applyView();};
 const narrow=()=>matchMedia('(max-width:820px)').matches;
@@ -644,9 +769,11 @@ $('bNew').onclick=()=>openDlg(d=>{
 });
 $('bHelp').onclick=()=>openDlg(d=>{
   d.append(mk('h2','How the paint behaves'));const ul=mk('ul');
-  [['Wet into wet.','Fresh paint stays wet. A stroke across it picks colour up and carries it along, so edges blend the way they do on a real canvas.'],
+  [['Portraits.','Choose Portrait in the paint box. Shape the face with Filbert, feather transitions with Soft sable and touch in raised highlights with Impasto.'],
+   ['Oil sheen.','This adjusts reflections on the whole painting, including your saved picture. Wet strokes shine more than dry ones. It leaves your pigment colours alone.'],
+   ['Wet into wet.','Fresh paint stays wet. A stroke across it picks colour up and carries it along, so edges blend the way they do on a real canvas.'],
    ['Running out of paint.','A brush lays less paint the further it travels, then starts to drag and blend. Lift and touch down again to reload. Set "Paint on the brush" to full if you never want it to run out.'],
-   ['Dry the paint.','When a passage is right, dry it. New strokes then sit cleanly on top. This is how to glaze, scumble and add crisp highlights.'],
+   ['Dry the paint.','When a passage is right, dry it. The soft blender leaves dry paint alone. New strokes sit cleanly on top. This is how to glaze, scumble and add crisp highlights.'],
    ['Thickness.','Thick paint keeps its bristle marks and catches the light. Turn "Paint depth" off to see flat colour only.'],
    ['Thinner.','Thins the paint for a first block-in: flatter, more transparent, quick to cover.'],
    ['Mixing palette.','Drag colours into each other to mix them like pigment, then tap the mix to load your brush.'],
@@ -661,7 +788,7 @@ $('bHelp').onclick=()=>openDlg(d=>{
    (colour, thickness and canvas weave), so the brush texture and highlights stay smooth instead of turning blocky. */
 async function renderPrint(s,prog){
   P.flush();
-  const W=P.W,H=P.H,OW=W*s,OH=H*s,A=P.A,hg=P.hg,K=P.depth*1.25,wk=P.weave*P.depth;
+  const W=P.W,H=P.H,OW=W*s,OH=H*s,A=P.A,hg=P.hg,K=P.depth,wet=P.wet,sheen=st.sheen,wk=P.weave*P.depth;
   const out=document.createElement('canvas');out.width=OW;out.height=OH;const ctx=out.getContext('2d');
   if(!ctx)return null;
   const BAND=96,img=ctx.createImageData(OW,BAND),px=img.data;
@@ -671,7 +798,7 @@ async function renderPrint(s,prog){
     const h=(hg[y0*W+x0]*(1-tx)+hg[y0*W+x1]*tx)*(1-ty)+(hg[y1*W+x0]*(1-tx)+hg[y1*W+x1]*tx)*ty;
     let v=h;
     if(wk){const t=1-h*1.3;if(t>0){
-      const wx=sx+64,wy=sy+64,a=wx|0,b=wy|0,u=wx-a,q=wy-b,a0=a&63,a1=(a+1)&63,b0=(b&63)<<6,b1=((b+1)&63)<<6;
+      const wx=fx+64,wy=fy+64,a=wx|0,b=wy|0,u=wx-a,q=wy-b,a0=a&63,a1=(a+1)&63,b0=(b&63)<<6,b1=((b+1)&63)<<6;
       const w=(WV[b0|a0]*(1-u)+WV[b0|a1]*u)*(1-q)+(WV[b1|a0]*(1-u)+WV[b1|a1]*u)*q;
       v+=w*wk*t;}}
     return v;
@@ -685,7 +812,13 @@ async function renderPrint(s,prog){
         const w00=(1-tx)*(1-ty),w10=tx*(1-ty),w01=(1-tx)*ty,w11=tx*ty;
         const p00=(y0*W+x0)*3,p10=(y0*W+x1)*3,p01=(y1*W+x0)*3,p11=(y1*W+x1)*3;
         let f=1,sp=0;
-        if(K){let l=(hAt(X+s,Y+s)-hAt(X-s,Y-s))*K;if(l>.5)l=.5;else if(l<-.42)l=-.42;f=1+l;if(l>.2)sp=(l-.2)*90;}
+        if(K){
+          const i=y0*W+x0,j=y1*W+x0,ix=y0*W+x1,jx=y1*W+x1;
+          const h=hg[i]*w00+hg[ix]*w10+hg[j]*w01+hg[jx]*w11;
+          const w=wet[i]*w00+wet[ix]*w10+wet[j]*w01+wet[jx]*w11;
+          oilLight(hAt(X+s,Y)-hAt(X-s,Y),hAt(X,Y+s)-hAt(X,Y-s),h,w,sheen);
+          f=light.shade;sp=light.shine;
+        }
         const o=(r*OW+X)*4;
         for(let c=0;c<3;c++){
           const a=A[p00+c]*w00+A[p10+c]*w10+A[p01+c]*w01+A[p11+c]*w11;
