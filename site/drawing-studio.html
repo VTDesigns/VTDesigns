@@ -242,6 +242,9 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const BRUSHES=[
  {id:'pencil',name:'Pencil',kind:'grain',size:3.4,op:.9,min:.5,max:80,pr:.7,dens:1.1,alpha:.75,grain:1.1},
  {id:'sketch',name:'Soft pencil',kind:'grain',size:14,op:.7,min:1,max:200,pr:.7,dens:.8,alpha:.4,grain:1.6},
+ {id:'charpen',name:'Charcoal pencil',kind:'dry',size:9,op:.95,min:1,max:120,pr:.7,alpha:.42,tooth:.16,soft:.25,dust:.5},
+ {id:'charcoal',name:'Soft charcoal',kind:'dry',size:42,op:.85,min:4,max:400,pr:.5,alpha:.18,tooth:.26,soft:.6,dust:1},
+ {id:'chalk',name:'Chalk pencil',kind:'dry',size:16,op:.95,min:2,max:200,pr:.6,alpha:.5,tooth:.44,soft:.12,dust:.8},
  {id:'ink',name:'Ink pen',kind:'round',size:4,op:1,min:.5,max:120,pr:.7},
  {id:'marker',name:'Marker',kind:'chisel',size:22,op:.55,min:2,max:200,pr:.7,ang:-.9},
  {id:'nib',name:'Dip pen',kind:'chisel',size:12,op:1,min:1,max:120,pr:.7,ang:.7},
@@ -254,7 +257,7 @@ const PIGMENTS=[['Ivory black','#1b1a18'],['Burnt umber','#4e3323'],['Burnt sien
  ['Cadmium yellow','#f6c915'],['Cadmium orange','#ec7a1c'],['Cadmium red','#d2301f'],['Alizarin crimson','#8e1230'],['Dioxazine purple','#4b2a6b'],['Ultramarine','#233f9b'],
  ['Cerulean blue','#3a8fc4'],['Turquoise','#3fb4ae'],['Viridian','#1f7a5c'],['Sap green','#56762a'],['Payne’s grey','#3b4753'],['Warm grey','#a39b8e']];
 const PAPERS=[['White','#ffffff'],['Cream','#f5f0e8'],['Kraft','#c8a878'],['Grey','#b9b6b0'],['Black','#17130e']];
-const SIZES={Landscape:[1600,1200],Portrait:[1200,1600],Square:[1400,1400]};
+const SIZES={Landscape:[1600,1200],Portrait:[1200,1600],Square:[1400,1400],'YouTube video (wide)':[1920,1080],'Shorts video (tall)':[1080,1920]};
 
 const st={W:1600,H:1200,paper:'#ffffff',color:'#3a0d0d',brush:'pencil',mode:'draw',shape:'free',steady:false,sym:'off',persp:0,
   vps:[{x:1150,y:560},{x:250,y:560}],font:'Playfair Display',textSize:70,tBold:false,layers:[],active:null};
@@ -273,6 +276,28 @@ function stamp(col,hard){
   g.addColorStop(0,col);g.addColorStop(Math.min(.98,hard),col);g.addColorStop(1,col+'00');
   x.fillStyle=g;x.fillRect(0,0,64,64);return stamps[k]=c;
 }
+// Paper tooth for charcoal and chalk: a repeating patch of bumps and hollows that stays put on the page,
+// so the stick catches the high spots and leaves the hollows showing, as on real paper.
+const TS=256;let toothMap=null;const toothPats={};
+function toothHeights(){
+  if(toothMap)return toothMap;
+  let q=90210;const r=()=>{q=Math.imul(q^q>>>15,1|q)+0x6D2B79F5|0;return((q^q>>>13)>>>0)/4294967296;};
+  const raw=new Float32Array(TS*TS).map(r),blur=k=>{const o=new Float32Array(TS*TS);
+    for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){let v=0;for(let j=-k;j<=k;j++)for(let i=-k;i<=k;i++)v+=raw[((y+j)&255)*TS+((x+i)&255)];o[y*TS+x]=v/(2*k+1);}return o;};
+  const f=blur(1),g=blur(3),m=new Float32Array(TS*TS);for(let i=0;i<m.length;i++)m[i]=(f[i]-1.5)*.3+(g[i]-3.5)*.12+(raw[i]-.5)*.62;
+  // rank the heights so "tooth" is simply the share of paper left bare
+  const ord=Array.from(m.keys()).sort((a,b)=>m[a]-m[b]),h=new Float32Array(m.length);ord.forEach((k,i)=>h[k]=i/m.length);
+  return toothMap=h;
+}
+function toothPat(ctx,col,tooth){
+  const k=col+tooth;if(toothPats[k])return toothPats[k];
+  const h=toothHeights(),c=document.createElement('canvas');c.width=c.height=TS;const x=c.getContext('2d');
+  x.fillStyle=col;x.fillRect(0,0,TS,TS);const im=x.getImageData(0,0,TS,TS);
+  for(let i=0;i<h.length;i++)im.data[i*4+3]=255*(h[i]<tooth?0:.18+.82*Math.pow((h[i]-tooth)/(1-tooth),1.5));
+  x.putImageData(im,0,0);
+  const ks=Object.keys(toothPats);if(ks.length>40)delete toothPats[ks[0]];
+  return toothPats[k]=ctx.createPattern(c,'repeat');
+}
 // Draw one piece of a stroke from a to c. A = base alpha, pen = real pressure available
 function drawSeg(ctx,b,col,A,a,c,s,pen){
   const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy),size=b.size;
@@ -285,6 +310,21 @@ function drawSeg(ctx,b,col,A,a,c,s,pen){
     ctx.globalAlpha=A;ctx.fillStyle=ctx.strokeStyle=col;ctx.lineCap='round';ctx.lineWidth=Math.max(1.2,size*.1);
     ctx.beginPath();ctx.moveTo(a.x-ox,a.y-oy);ctx.lineTo(c.x-ox,c.y-oy);ctx.lineTo(c.x+ox,c.y+oy);ctx.lineTo(a.x+ox,a.y+oy);ctx.closePath();ctx.fill();
     ctx.beginPath();ctx.moveTo(c.x-ox,c.y-oy);ctx.lineTo(c.x+ox,c.y+oy);ctx.stroke();
+  }else if(b.kind==='dry'){
+    const step=Math.max(.8,size*.24),pat=toothPat(ctx,col,b.tooth);
+    let t=s.rem;if(s.first&&d===0)t=0;
+    for(;t<=d;t+=step){
+      const f=d?t/d:0,p=a.p+(c.p-a.p)*f,x=a.x+dx*f,y=a.y+dy*f,r=Math.max(.5,size*wf(p)/2),pa=pen?.3+.9*p:.8;
+      ctx.fillStyle=pat;
+      // a soft body and a firmer core, both a little uneven so the edge breaks up
+      for(let i=0;i<3;i++){
+        const rr=r*(1-b.soft*i/2)*(.86+.14*rnd()),j=r*.14;ctx.globalAlpha=Math.min(1,A*b.alpha*pa*(.55+.45*rnd()));
+        ctx.beginPath();ctx.ellipse(x+(rnd()-.5)*j,y+(rnd()-.5)*j,rr,rr*(.8+.2*rnd()),rnd()*3.14,0,6.284);ctx.fill();
+      }
+      // loose dust just outside the stroke
+      if(rnd()<b.dust*.6){const an=rnd()*6.283,q=r*(1+.22*rnd()),g=.6+rnd()*Math.min(1.4,size*.05);ctx.fillStyle=col;ctx.globalAlpha=A*.3*pa*rnd();ctx.fillRect(x+Math.cos(an)*q,y+Math.sin(an)*q,g,g);}
+    }
+    s.rem=t-d;
   }else{
     const grain=b.kind==='grain',step=grain?Math.max(.6,size*.22):Math.max(1,size*b.step);
     const img=grain?null:stamp(col,b.hard);ctx.fillStyle=col;
@@ -809,11 +849,11 @@ function openPop(kind,anchor,ev){
     if(!isApp())pop.append(opt('Put the studio on my home screen',()=>{if(installEvt){const ev=installEvt;installEvt=null;closePop();ev.prompt();}else{pop.dataset.kind='';openPop('install',anchor);}}));
   }else if(kind==='new'){
     head('Start a new drawing','This clears the drawing you have open. Save it first if you want to keep it.');
-    Object.keys(SIZES).forEach(k=>pop.append(opt(k+' page',()=>{newDoc(...SIZES[k]);closePop();})));
+    Object.keys(SIZES).forEach(k=>pop.append(opt(k+(k.includes('video')?'':' page'),()=>{newDoc(...SIZES[k]);closePop();})));
     pop.append(opt('Keep my drawing',closePop));
   }else if(kind==='help'){
     head('How to use the studio');
-    ['Text: tap where the words should go, type, then drag them into place. Each piece of writing gets its own layer, so you can move it again later with Move.','Pick a pencil, pen or brush on the left. The little picture shows the mark it makes.','Drag up or down on the round size button to make your tool bigger or smaller. Drag sideways to make it lighter or stronger.','Use layers like sheets of tracing paper: sketch on one, ink on another, colour underneath.','Add photo opens your reference picture in its own window beside the canvas. Trace lays it faintly over the page; Put on canvas places it in your drawing.','Perspective gives you vanishing points. Every line you pull will aim at them.','Two fingers move and zoom the page. A quick two-finger tap undoes your last stroke.','Replay and share (in the Menu) shows your drawing being made, from the first line to the last, and turns it into a short video for YouTube, Shorts, Reels or TikTok.','Your drawing is kept on this device, so it will be here when you come back.']
+    ['Text: tap where the words should go, type, then drag them into place. Each piece of writing gets its own layer, so you can move it again later with Move.','Pick a pencil, pen or brush on the left. The little picture shows the mark it makes.','Charcoal and chalk catch the grain of the paper. Go over a spot again, or press harder with an Apple Pencil, to make it darker. For white chalk, choose Black or Kraft paper and a white colour.','Drag up or down on the round size button to make your tool bigger or smaller. Drag sideways to make it lighter or stronger.','Use layers like sheets of tracing paper: sketch on one, ink on another, colour underneath.','Add photo opens your reference picture in its own window beside the canvas. Trace lays it faintly over the page; Put on canvas places it in your drawing.','Perspective gives you vanishing points. Every line you pull will aim at them.','Two fingers move and zoom the page. A quick two-finger tap undoes your last stroke.','Replay and share (in the Menu) shows your drawing being made, from the first line to the last, and turns it into a short video for YouTube, Shorts, Reels or TikTok.','Your drawing is kept on this device, so it will be here when you come back.']
       .forEach(t=>{const p=document.createElement('p');p.textContent=t;pop.append(p);});
   }else if(kind==='install'){
     head('Put the studio on your home screen','It opens like an app, full screen, and keeps working without internet.');
